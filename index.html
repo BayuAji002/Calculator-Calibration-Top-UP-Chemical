@@ -10,9 +10,17 @@
         color: #003366;
         text-align: center;
         padding: 20px;
+        background-image: url('https://raw.githubusercontent.com/bayuaj002/kalkulator-dosis/main/logo-perusahaan.png');
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: contain;
+        background-attachment: fixed;
+        opacity: 0.1;
     }
     h1, h2 {
         color: #003366;
+        position: relative;
+        z-index: 1;
     }
     .card {
         background: #f0f4f8;
@@ -69,97 +77,108 @@
 </style>
 </head>
 <body>
-<h1>Kalkulator Dosis & LPH Pompa</h1>
-<div class="card">
-    <h2>Perhitungan Dosis (ZP 35, Hypo, NaOH)</h2>
-    <label for="senyawa">Pilih Senyawa:</label>
-    <select id="senyawa">
-        <option value="ZP 35">ZP 35</option>
-        <option value="Hypo">Hypo</option>
-        <option value="NaOH">NaOH</option>
-    </select>
-    <label for="volume">Volume (ml):</label>
-    <input type="number" id="volume" placeholder="Masukkan volume ml" step="0.01">
-    <div class="timer" id="timerDisplay">0.00 detik</div>
-    <button onclick="startTimer()">Start</button>
-    <button onclick="stopTimer()">Stop</button>
-    <button onclick="resetTimer()">Reset</button>
-    <div class="result" id="hasil"></div>
-</div>
-<div class="card">
-    <h2>Perhitungan Top Up ZP 35</h2>
-    <label for="levelSisa">Level Sisa (liter):</label>
-    <input type="number" id="levelSisa" placeholder="Masukkan level sisa" step="0.01">
-    <label for="initialConc">Konsentrasi Awal (%):</label>
-    <input type="number" id="initialConc" placeholder="Masukkan konsentrasi awal (%)" step="0.01">
-    <label for="targetConc">Konsentrasi Target (%):</label>
-    <input type="number" id="targetConc" placeholder="Masukkan konsentrasi target (%)" step="0.01">
-    <button onclick="hitungTopUp()">Hitung Top Up</button>
-    <div class="result" id="hasilTopUp"></div>
-</div>
-<script>
-let startTime, running = false, elapsed = 0;
-function startTimer() {
-    if (!running) {
-        startTime = Date.now() - elapsed;
-        running = true;
-        requestAnimationFrame(updateTimer);
+    <img src="https://raw.githubusercontent.com/bayuaj002/kalkulator-dosis/main/logo-perusahaan.png" alt="Logo Perusahaan" style="max-width: 150px; margin-bottom: 10px;">
+    <h1>Kalkulator Dosis & LPH Pompa</h1>
+    <div class="card">
+        <h2>Perhitungan Dosis (ZP 35, Hypo, NaOH)</h2>
+        <label for="senyawa">Pilih Senyawa:</label>
+        <select id="senyawa">
+            <option value="ZP 35">ZP 35</option>
+            <option value="Hypo">Hypo</option>
+            <option value="NaOH">NaOH</option>
+        </select>
+        <label for="volume">Volume (ml):</label>
+        <input type="number" id="volume" placeholder="Masukkan volume ml" step="0.01">
+        <div class="timer" id="timerDisplay">0.00 detik</div>
+        <button onclick="startTimer()">Start</button>
+        <button onclick="stopTimer()">Stop</button>
+        <button onclick="resetTimer()">Reset</button>
+        <div class="result" id="hasil"></div>
+    </div>
+    <div class="card">
+        <h2>Perhitungan Top Up ZP 35</h2>
+        <label for="levelSisa">Level Sisa (liter):</label>
+        <input type="number" id="levelSisa" placeholder="Masukkan level sisa" step="0.01">
+        <label for="konsentrasiAwal">Konsentrasi Awal (%):</label>
+        <input type="number" id="konsentrasiAwal" placeholder="25" step="0.01" min="0" max="100">
+        <label for="konsentrasiTarget">Konsentrasi Target (%):</label>
+        <input type="number" id="konsentrasiTarget" placeholder="30" step="0.01" min="0" max="100">
+        <button onclick="hitungTopUp()">Hitung Top Up</button>
+        <div class="result" id="hasilTopUp"></div>
+    </div>
+    <script>
+    let startTime, running = false, elapsed = 0;
+    function startTimer() {
+        if (!running) {
+            startTime = Date.now() - elapsed;
+            running = true;
+            requestAnimationFrame(updateTimer);
+        }
     }
-}
-function stopTimer() {
-    if (running) {
+    function stopTimer() {
+        if (running) {
+            running = false;
+            hitungHasil();
+        }
+    }
+    function resetTimer() {
         running = false;
-        hitungHasil();
+        elapsed = 0;
+        document.getElementById("timerDisplay").innerText = "0.00 detik";
+        document.getElementById("hasil").innerHTML = "";
     }
-}
-function resetTimer() {
-    running = false;
-    elapsed = 0;
-    document.getElementById("timerDisplay").innerText = "0.00 detik";
-    document.getElementById("hasil").innerHTML = "";
-}
-function updateTimer() {
-    if (running) {
-        elapsed = Date.now() - startTime;
-        document.getElementById("timerDisplay").innerText = (elapsed / 1000).toFixed(2) + " detik";
-        requestAnimationFrame(updateTimer);
+    function updateTimer() {
+        if (running) {
+            elapsed = Date.now() - startTime;
+            document.getElementById("timerDisplay").innerText = (elapsed / 1000).toFixed(2) + " detik";
+            requestAnimationFrame(updateTimer);
+        }
     }
-}
-function hitungHasil() {
-    let waktuDetik = elapsed / 1000;
-    let senyawa = document.getElementById("senyawa").value;
-    let volumeMl = parseFloat(document.getElementById("volume").value);
-    if (isNaN(volumeMl) || volumeMl <= 0) {
-        document.getElementById("hasil").innerText = "Masukkan volume yang benar!";
-        return;
+    function hitungHasil() {
+        let waktuDetik = elapsed / 1000;
+        let senyawa = document.getElementById("senyawa").value;
+        let volumeMl = parseFloat(document.getElementById("volume").value);
+        if (isNaN(volumeMl) || volumeMl <= 0) {
+            document.getElementById("hasil").innerText = "Masukkan volume yang benar!";
+            return;
+        }
+        let LPH = (volumeMl / waktuDetik) * 3.6;
+        let dosis;
+        if (senyawa === "ZP 35") {
+            dosis = (LPH * 1000 * 0.25) / 87.1;
+        } else if (senyawa === "Hypo") {
+            dosis = (LPH * 1000) / 25330;
+        } else if (senyawa === "NaOH") {
+            dosis = (LPH * 1000) / 87.1;
+        }
+        document.getElementById("hasil").innerHTML =
+            "Waktu: " + waktuDetik.toFixed(2) + " detik<br>" +
+            "LPH: " + LPH.toFixed(3) + " L/h<br>" +
+            "Dosis: " + dosis.toFixed(3) + " ppm";
     }
-    let LPH = (volumeMl / waktuDetik) * 3.6;
-    let dosis;
-    if (senyawa === "ZP 35") {
-        dosis = (LPH * 1000 * 0.25) / 87.1;
-    } else if (senyawa === "Hypo") {
-        dosis = (LPH * 1000) / 25330;
-    } else if (senyawa === "NaOH") {
-        dosis = (LPH * 1000) / 87.1;
+    function hitungTopUp() {
+        let levelSisa = parseFloat(document.getElementById("levelSisa").value);
+        let konsentrasiAwal = parseFloat(document.getElementById("konsentrasiAwal").value);
+        let konsentrasiTarget = parseFloat(document.getElementById("konsentrasiTarget").value);
+        if (isNaN(levelSisa) || levelSisa < 0 || levelSisa > 1000) {
+            document.getElementById("hasilTopUp").innerText = "Masukkan level sisa yang benar (0-1000)!";
+            return;
+        }
+        if (isNaN(konsentrasiAwal) || konsentrasiAwal < 0 || konsentrasiAwal > 100) {
+            document.getElementById("hasilTopUp").innerText = "Masukkan konsentrasi awal yang benar (0-100%)!";
+            return;
+        }
+        if (isNaN(konsentrasiTarget) || konsentrasiTarget < 0 || konsentrasiTarget > 100) {
+            document.getElementById("hasilTopUp").innerText = "Masukkan konsentrasi target yang benar (0-100%)!";
+            return;
+        }
+        let topUp = (1000 * (konsentrasiTarget / 100)) - (levelSisa * (konsentrasiAwal / 100));
+        if (topUp < 0) {
+            document.getElementById("hasilTopUp").innerText = "Konsentrasi target lebih rendah dari awal. Tidak perlu top-up!";
+            return;
+        }
+        document.getElementById("hasilTopUp").innerText = "Top Up ZP 35: " + topUp.toFixed(3) + " kg";
     }
-    document.getElementById("hasil").innerHTML =
-        "Waktu: " + waktuDetik.toFixed(2) + " detik<br>" +
-        "LPH: " + LPH.toFixed(3) + " L/h<br>" +
-        "Dosis: " + dosis.toFixed(3) + " ppm";
-}
-function hitungTopUp() {
-    let levelSisa = parseFloat(document.getElementById("levelSisa").value);
-    let initialConc = parseFloat(document.getElementById("initialConc").value);
-    let targetConc = parseFloat(document.getElementById("targetConc").value);
-    if (isNaN(levelSisa) || levelSisa < 0 || levelSisa > 1000 ||
-        isNaN(initialConc) || initialConc < 0 || initialConc > 100 ||
-        isNaN(targetConc) || targetConc < 0 || targetConc > 100) {
-        document.getElementById("hasilTopUp").innerText = "Masukkan nilai yang benar!";
-        return;
-    }
-    let topUp = (1000 * (targetConc / 100)) - (levelSisa * (initialConc / 100));
-    document.getElementById("hasilTopUp").innerText = "Top Up ZP 35: " + topUp.toFixed(3) + " kg";
-}
-</script>
+    </script>
 </body>
 </html>
